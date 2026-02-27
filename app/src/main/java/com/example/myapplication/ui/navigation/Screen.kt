@@ -6,4 +6,5 @@ sealed class Screen(val route: String) {
         fun createRoute(chatId: Long) = "chat/$chatId"
     }
     data object Settings : Screen("settings")
+    data object Analyst : Screen("analyst")
 }

@@ -6,6 +6,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.example.myapplication.ui.screens.analyst.AnalystScreen
 import com.example.myapplication.ui.screens.chat.ChatScreen
 import com.example.myapplication.ui.screens.chatlist.ChatListScreen
 import com.example.myapplication.ui.screens.settings.SettingsScreen
@@ -23,6 +24,9 @@ fun AppNavGraph(navController: NavHostController) {
                 },
                 onSettingsClick = {
                     navController.navigate(Screen.Settings.route)
+                },
+                onAnalystClick = {
+                    navController.navigate(Screen.Analyst.route)
                 }
             )
         }
@@ -38,6 +42,12 @@ fun AppNavGraph(navController: NavHostController) {
 
         composable(Screen.Settings.route) {
             SettingsScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.Analyst.route) {
+            AnalystScreen(
                 onNavigateBack = { navController.popBackStack() }
             )
         }

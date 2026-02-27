@@ -1,6 +1,7 @@
 package com.example.myapplication.ui.screens.settings
 
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -62,6 +64,7 @@ fun SettingsScreen(
     var contextSize by rememberSaveable { mutableStateOf("") }
     var threadCount by rememberSaveable { mutableStateOf("") }
     var initialized by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
 
     // Initialize fields from stored settings
     LaunchedEffect(currentSettings) {
@@ -94,9 +97,8 @@ fun SettingsScreen(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         uri?.let {
-            val name = uri.lastPathSegment?.substringAfterLast('/') ?: "model.gguf"
-            val cleanName = if (name.contains(':')) name.substringAfter(':') else name
-            viewModel.onModelFilePicked(uri, cleanName, currentSettings)
+            val name = queryDisplayName(context, uri) ?: "model.gguf"
+            viewModel.onModelFilePicked(uri, name, currentSettings)
         }
     }
 
@@ -317,4 +319,16 @@ fun SettingsScreen(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+}
+
+private fun queryDisplayName(context: android.content.Context, uri: Uri): String? {
+    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+        if (cursor.moveToFirst()) {
+            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (nameIndex >= 0) {
+                return cursor.getString(nameIndex)
+            }
+        }
+    }
+    return null
 }

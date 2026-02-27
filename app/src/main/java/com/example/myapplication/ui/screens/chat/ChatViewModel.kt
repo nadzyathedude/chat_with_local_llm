@@ -11,6 +11,7 @@ import com.example.myapplication.database.entity.MessageEntity
 import com.example.myapplication.inference.ModelFileManager
 import com.example.myapplication.model.AppSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class ChatUiState(
@@ -70,11 +72,13 @@ class ChatViewModel @Inject constructor(
         }
 
         _uiState.update { it.copy(isLoadingModel = true) }
-        val loaded = llmRepository.loadModel(
-            modelPath = modelPath,
-            contextSize = settings.contextSize,
-            threadCount = settings.threadCount.coerceAtMost(4)
-        )
+        val loaded = withContext(Dispatchers.IO) {
+            llmRepository.loadModel(
+                modelPath = modelPath,
+                contextSize = settings.contextSize,
+                threadCount = settings.threadCount.coerceAtMost(4)
+            )
+        }
         _uiState.update { it.copy(isLoadingModel = false) }
 
         if (!loaded) {
@@ -231,6 +235,7 @@ class ChatViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
+        llmRepository.stopGeneration()
         generationJob?.cancel()
     }
 }

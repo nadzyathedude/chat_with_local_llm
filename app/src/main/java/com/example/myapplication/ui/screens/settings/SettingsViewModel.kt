@@ -8,6 +8,7 @@ import com.example.myapplication.data.repository.SettingsRepository
 import com.example.myapplication.inference.ModelFileManager
 import com.example.myapplication.model.AppSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class SettingsUiState(
@@ -46,7 +48,9 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isCopyingModel = true, copyError = null) }
             try {
-                val path = modelFileManager.copyModelFromUri(uri, fileName)
+                val path = withContext(Dispatchers.IO) {
+                    modelFileManager.copyModelFromUri(uri, fileName)
+                }
                 settingsRepository.updateSettings(
                     currentSettings.copy(
                         modelFilePath = path,
@@ -54,7 +58,7 @@ class SettingsViewModel @Inject constructor(
                     )
                 )
                 // Release old model so it reloads with new file
-                llmRepository.release()
+                withContext(Dispatchers.IO) { llmRepository.release() }
                 _uiState.update { it.copy(isCopyingModel = false) }
             } catch (e: Exception) {
                 _uiState.update {
@@ -74,11 +78,13 @@ class SettingsViewModel @Inject constructor(
                 return@launch
             }
 
-            val loaded = llmRepository.loadModel(
-                modelPath = modelPath,
-                contextSize = settings.contextSize,
-                threadCount = settings.threadCount.coerceAtMost(4)
-            )
+            val loaded = withContext(Dispatchers.IO) {
+                llmRepository.loadModel(
+                    modelPath = modelPath,
+                    contextSize = settings.contextSize,
+                    threadCount = settings.threadCount.coerceAtMost(4)
+                )
+            }
 
             _uiState.update {
                 it.copy(

@@ -7,7 +7,8 @@ object LlamaBridge {
     }
 
     external fun loadModel(modelPath: String, nCtx: Int, nThreads: Int): Boolean
-    external fun startCompletion(prompt: String): Int
+    external fun prepareCompletion(prompt: String): Int
+    external fun decodeBatch(): Int
     external fun completionLoop(): String?
     external fun stopGeneration()
     external fun release()

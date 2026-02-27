@@ -2,6 +2,8 @@ package com.example.myapplication.di
 
 import com.example.myapplication.data.repository.ChatRepository
 import com.example.myapplication.data.repository.ChatRepositoryImpl
+import com.example.myapplication.data.repository.DocumentRepository
+import com.example.myapplication.data.repository.DocumentRepositoryImpl
 import com.example.myapplication.data.repository.LlmInferenceRepository
 import com.example.myapplication.data.repository.LlmInferenceRepositoryImpl
 import com.example.myapplication.data.repository.SettingsRepository
@@ -27,4 +29,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSettingsRepository(impl: SettingsRepositoryImpl): SettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDocumentRepository(impl: DocumentRepositoryImpl): DocumentRepository
 }
